@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -10,9 +9,9 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-black-custom border-bottom-red mb-4">
-            <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-black-custom border-bottom-red mb-4 py-2">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand me-4" asp-controller="Home" asp-action="Index">
                     <i class="bi bi-car-front-fill text-red-custom"></i>
                     Concesionario<span class="text-red-custom">N</span>
                 </a>
@@ -21,47 +20,54 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menuPrincipal">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i> Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Vehiculos" asp-action="Index"><i class="bi bi-car-front"></i> Vehículos</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Motos" asp-action="Index"><i class="bi bi-bicycle"></i> Motos</a></li>
+                    <ul class="navbar-nav flex-grow-1 justify-content-evenly align-items-lg-center gap-lg-1">
+                        <li class="nav-item"><a class="nav-link px-2" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i> Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" asp-controller="Vehiculos" asp-action="Index"><i class="bi bi-car-front"></i> Vehículos</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" asp-controller="Motos" asp-action="Index"><i class="bi bi-bicycle"></i> Motos</a></li>
+                        <li class="nav-item"><a class="nav-link px-2" asp-controller="Accesorios" asp-action="Index"><i class="bi bi-gear"></i> Accesorios</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-2" href="#" id="menuTaller" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-tools"></i> Taller
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark border-danger" aria-labelledby="menuTaller">
+                                @if (User.Identity?.IsAuthenticated == true && User.IsInRole(RolesSistema.Cliente))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Index"><i class="bi bi-car-front text-red-custom"></i> Mis vehículos en taller</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Agenda" asp-route-vista="semana"><i class="bi bi-calendar-week text-red-custom"></i> Mis citas</a></li>
+                                }
+                                else if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Index"><i class="bi bi-list-check text-red-custom"></i> Recepciones</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Crear"><i class="bi bi-box-arrow-in-down text-red-custom"></i> Recibir vehículo</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Agenda"><i class="bi bi-calendar-week text-red-custom"></i> Agenda</a></li>
+                                }
+                                else
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Index"><i class="bi bi-list-check text-red-custom"></i> Recepciones / Taller</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Agenda"><i class="bi bi-calendar-week text-red-custom"></i> Agenda</a></li>
+                                }
+                                <li><hr class="dropdown-divider border-secondary" /></li>
+                                <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Agendar"><i class="bi bi-calendar-plus text-red-custom"></i> Agendar cita</a></li>
+                            </ul>
+                        </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Accesorios" asp-action="Index"><i class="bi bi-gear"></i> Accesorios</a></li>
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="menuTaller" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-tools"></i> Taller
+                            <li class="nav-item">
+                                <a class="nav-link px-2" asp-controller="Carrito" asp-action="Index">
+                                    <i class="bi bi-cart3"></i> Carrito
                                 </a>
-                                <ul class="dropdown-menu dropdown-menu-dark border-danger" aria-labelledby="menuTaller">
-                                    @if (User.IsInRole(RolesSistema.Cliente))
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Index"><i class="bi bi-car-front text-red-custom"></i> Mis vehículos en taller</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Agenda" asp-route-vista="semana"><i class="bi bi-calendar-week text-red-custom"></i> Mis citas</a></li>
-                                    }
-                                    else
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Index"><i class="bi bi-list-check text-red-custom"></i> Recepciones</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Crear"><i class="bi bi-box-arrow-in-down text-red-custom"></i> Recibir vehículo</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Agenda"><i class="bi bi-calendar-week text-red-custom"></i> Agenda</a></li>
-                                    }
-                                    <li><hr class="dropdown-divider border-secondary" /></li>
-                                    <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Agendar"><i class="bi bi-calendar-plus text-red-custom"></i> Agendar cita</a></li>
-                                </ul>
                             </li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Reservas" asp-action="Index"><i class="bi bi-bookmark-check"></i> @(User.IsInRole(RolesSistema.Cliente) ? "Mis reservas" : "Reservas")</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Ventas" asp-action="Index"><i class="bi bi-cash-coin"></i> @(User.IsInRole(RolesSistema.Cliente) ? "Mis compras" : "Ventas")</a></li>
+                            <li class="nav-item"><a class="nav-link px-2" asp-controller="Reservas" asp-action="Index"><i class="bi bi-bookmark-check"></i> @(User.IsInRole(RolesSistema.Cliente) ? "Mis reservas" : "Reservas")</a></li>
+                            <li class="nav-item"><a class="nav-link px-2" asp-controller="Ventas" asp-action="Index"><i class="bi bi-cash-coin"></i> @(User.IsInRole(RolesSistema.Cliente) ? "Mis compras" : "Ventas")</a></li>
                             @if (User.IsInRole(RolesSistema.Admin))
                             {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Ventas" asp-action="Dashboard"><i class="bi bi-graph-up"></i> Dashboard</a></li>
-                            }
-                            @if (User.IsInRole(RolesSistema.Admin))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people"></i> Usuarios</a></li>
+                                <li class="nav-item"><a class="nav-link px-2" asp-controller="Ventas" asp-action="Dashboard"><i class="bi bi-graph-up"></i> Dashboard</a></li>
+                                <li class="nav-item"><a class="nav-link px-2" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people"></i> Usuarios</a></li>
                             }
                             @if (User.IsInRole(RolesSistema.Admin) || User.IsInRole(RolesSistema.Dependiente))
                             {
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-red-custom fw-semibold" href="#" id="menuAgregar" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <a class="nav-link dropdown-toggle text-red-custom fw-semibold px-2" href="#" id="menuAgregar" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i class="bi bi-plus-circle-fill"></i> Agregar
                                     </a>
                                     <ul class="dropdown-menu dropdown-menu-dark border-danger" aria-labelledby="menuAgregar">
@@ -86,24 +92,24 @@
                             }
                         }
                     </ul>
-                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <ul class="navbar-nav ms-lg-4 align-items-lg-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             var rol = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
-                            <li class="nav-item me-lg-3 text-light small">
+                            <li class="nav-item me-lg-2 text-light small text-nowrap">
                                 <i class="bi bi-person-circle"></i> @User.Identity?.Name
                                 <span class="badge badge-rol-@rol.ToLower()">@rol</span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-light text-nowrap"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Iniciar sesión</a></li>
-                            <li class="nav-item ms-lg-2"><a class="btn btn-sm btn-red-custom" asp-controller="Account" asp-action="Registro">Registrarse</a></li>
+                            <li class="nav-item"><a class="nav-link px-2 text-nowrap" asp-controller="Account" asp-action="Login">Iniciar sesión</a></li>
+                            <li class="nav-item"><a class="btn btn-sm btn-red-custom text-nowrap" asp-controller="Account" asp-action="Registro">Registrarse</a></li>
                         }
                     </ul>
                 </div>

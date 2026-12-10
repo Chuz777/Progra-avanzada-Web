@@ -18,13 +18,12 @@ namespace ConcesionarioN.Controllers
             _catalogo = catalogo;
         }
 
-        // HU-11: listado con nombre, categoría, precio y stock
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             return View(await _context.Accesorios.AsNoTracking().OrderBy(a => a.Nombre).ToListAsync());
         }
 
-        // El registro se hace en un único formulario (Home/CrearItem)
         [Authorize(Roles = "Admin,Dependiente")]
         public IActionResult Create() => RedirectToAction("CrearItem", "Home", new { tipo = "Accesorio" });
 
@@ -37,7 +36,6 @@ namespace ConcesionarioN.Controllers
             return View(accesorio);
         }
 
-        // HU-12/CA-01
         [Authorize(Roles = "Admin,Dependiente")]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -57,6 +55,7 @@ namespace ConcesionarioN.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Detalles(int? id)
         {
             if (id == null) return NotFound();
@@ -67,11 +66,9 @@ namespace ConcesionarioN.Controllers
             return View(accesorio);
         }
 
-        // La eliminación se confirma desde el listado (POST); un GET vuelve al listado
         [Authorize(Roles = "Admin,Dependiente")]
         public IActionResult Delete(int? id) => RedirectToAction(nameof(Index));
 
-        // HU-12/CA-02: se bloquea si el accesorio tiene ventas
         [Authorize(Roles = "Admin,Dependiente")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
