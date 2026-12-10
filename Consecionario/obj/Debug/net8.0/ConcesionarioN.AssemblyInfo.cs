@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ConcesionarioN")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c693c670bba8f9aeb5cb1efff0e2e6ca6cbb7b50")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1348a373073d49b6adc8e74d7e0c5094ac617c13")]
 [assembly: System.Reflection.AssemblyProductAttribute("ConcesionarioN")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ConcesionarioN")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

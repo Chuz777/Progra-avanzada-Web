@@ -438,3 +438,11 @@ D:\U NET CORE\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\refint\Concesio
 D:\U NET CORE\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\ConcesionarioN.pdb
 D:\U NET CORE\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\ConcesionarioN.genruntimeconfig.cache
 D:\U NET CORE\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\ref\ConcesionarioN.dll
+C:\Progra-avanzada-Web\Consecionario\bin\Debug\net8.0\ConcesionarioN.runtimeconfig.dev.json
+C:\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+C:\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+C:\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+C:\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\HotReload\browser-tools-key.public.json
+C:\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\HotReload\browser-tools-key.private.json
+C:\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\jsmodules\jsmodules.build.manifest.json
+C:\Progra-avanzada-Web\Consecionario\obj\Debug\net8.0\scopedcss\scopedcss.cache

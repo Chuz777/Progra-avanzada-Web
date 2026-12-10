@@ -22,6 +22,12 @@
                     <dt class="col-sm-4">Método de pago</dt><dd class="col-sm-8">@Model.MetodoPago</dd>
                     <dt class="col-sm-4">Notas</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Notas) ? "—" : Model.Notas)</dd>
                     <dt class="col-sm-4">Total</dt><dd class="col-sm-8"><strong class="text-red-custom">@Model.TotalVenta.ToString("C2", cr)</strong></dd>
+                    @if (Model.ReservaId.HasValue)
+                    {
+                        <dt class="col-sm-4">Apartado descontado</dt><dd class="col-sm-8">@Model.MontoApartado.ToString("C2", cr)</dd>
+                        <dt class="col-sm-4">Saldo pendiente</dt><dd class="col-sm-8"><strong>@Model.SaldoPendiente.ToString("C2", cr)</strong></dd>
+                        <dt class="col-sm-4">Reserva</dt><dd class="col-sm-8"><a asp-controller="Reservas" asp-action="Detalles" asp-route-id="@Model.ReservaId">Reserva #@Model.ReservaId</a></dd>
+                    }
                     @if (Model.Anulada)
                     {
                         <dt class="col-sm-4">Anulada el</dt><dd class="col-sm-8">@Model.FechaAnulacion?.ToString("dd/MM/yyyy HH:mm")</dd>

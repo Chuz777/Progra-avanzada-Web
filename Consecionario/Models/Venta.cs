@@ -49,6 +49,16 @@ namespace ConcesionarioN.Models
         public bool Anulada { get; set; }
         public DateTime? FechaAnulacion { get; set; }
 
+        // HU-29: venta concretada desde una reserva. El apartado ya pagado se descuenta del total.
+        public int? ReservaId { get; set; }
+        public Reserva? Reserva { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal MontoApartado { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal SaldoPendiente { get; set; }
+
         // Líneas de accesorios (HU-14)
         public List<VentaLinea> Lineas { get; set; } = new();
     }

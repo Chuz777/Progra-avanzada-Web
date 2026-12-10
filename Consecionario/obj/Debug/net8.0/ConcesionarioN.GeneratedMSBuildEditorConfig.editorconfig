@@ -71,12 +71,32 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVjYW5pY2FcQWdlbmRhLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Progra-avanzada-Web/Consecionario/Views/Mecanica/Agendar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVjYW5pY2FcQWdlbmRhci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Progra-avanzada-Web/Consecionario/Views/Mecanica/Crear.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVjYW5pY2FcQ3JlYXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Progra-avanzada-Web/Consecionario/Views/Mecanica/Detalles.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVjYW5pY2FcRGV0YWxsZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Progra-avanzada-Web/Consecionario/Views/Mecanica/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVjYW5pY2FcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Progra-avanzada-Web/Consecionario/Views/Mecanica/Reprogramar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVjYW5pY2FcUmVwcm9ncmFtYXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Progra-avanzada-Web/Consecionario/Views/Mecanica/_EstadoTaller.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVjYW5pY2FcX0VzdGFkb1RhbGxlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Progra-avanzada-Web/Consecionario/Views/Mecanica/_Horarios.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVjYW5pY2FcX0hvcmFyaW9zLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Progra-avanzada-Web/Consecionario/Views/Motos/Detalles.cshtml]
@@ -91,6 +111,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTW90b3NcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Progra-avanzada-Web/Consecionario/Views/Reservas/Concretar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVzZXJ2YXNcQ29uY3JldGFyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Progra-avanzada-Web/Consecionario/Views/Reservas/Crear.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVzZXJ2YXNcQ3JlYXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -99,8 +123,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVzZXJ2YXNcRGV0YWxsZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Progra-avanzada-Web/Consecionario/Views/Reservas/Editar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVzZXJ2YXNcRWRpdGFyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Progra-avanzada-Web/Consecionario/Views/Reservas/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVzZXJ2YXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Progra-avanzada-Web/Consecionario/Views/Reservas/_EstadoReserva.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVzZXJ2YXNcX0VzdGFkb1Jlc2VydmEuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Progra-avanzada-Web/Consecionario/Views/Shared/Error.cshtml]

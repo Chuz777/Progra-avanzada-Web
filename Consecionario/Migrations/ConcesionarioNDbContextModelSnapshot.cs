@@ -160,6 +160,9 @@ namespace ConcesionarioN.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ClienteId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ClienteNombre")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -181,6 +184,8 @@ namespace ConcesionarioN.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClienteId");
 
                     b.HasIndex("VehiculoId");
 
@@ -364,12 +369,21 @@ namespace ConcesionarioN.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<decimal>("MontoApartado")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("MotoId")
                         .HasColumnType("int");
 
                     b.Property<string>("Notas")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ReservaId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SaldoPendiente")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Tipo")
                         .IsRequired()
@@ -390,6 +404,8 @@ namespace ConcesionarioN.Migrations
                     b.HasIndex("ClienteId");
 
                     b.HasIndex("MotoId");
+
+                    b.HasIndex("ReservaId");
 
                     b.HasIndex("VehiculoId");
 
@@ -443,11 +459,18 @@ namespace ConcesionarioN.Migrations
 
             modelBuilder.Entity("ConcesionarioN.Models.Reserva", b =>
                 {
+                    b.HasOne("ConcesionarioN.Models.Usuario", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ConcesionarioN.Models.Vehiculo", "Vehiculo")
                         .WithMany()
                         .HasForeignKey("VehiculoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Cliente");
 
                     b.Navigation("Vehiculo");
                 });
@@ -474,6 +497,11 @@ namespace ConcesionarioN.Migrations
                         .HasForeignKey("MotoId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("ConcesionarioN.Models.Reserva", "Reserva")
+                        .WithMany()
+                        .HasForeignKey("ReservaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ConcesionarioN.Models.Vehiculo", "Vehiculo")
                         .WithMany()
                         .HasForeignKey("VehiculoId")
@@ -487,6 +515,8 @@ namespace ConcesionarioN.Migrations
                     b.Navigation("Cliente");
 
                     b.Navigation("Moto");
+
+                    b.Navigation("Reserva");
 
                     b.Navigation("Vehiculo");
 

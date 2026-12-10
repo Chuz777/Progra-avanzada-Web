@@ -48,6 +48,7 @@
                                     <li><a class="dropdown-item" asp-controller="Mecanica" asp-action="Agendar"><i class="bi bi-calendar-plus text-red-custom"></i> Agendar cita</a></li>
                                 </ul>
                             </li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reservas" asp-action="Index"><i class="bi bi-bookmark-check"></i> @(User.IsInRole(RolesSistema.Cliente) ? "Mis reservas" : "Reservas")</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="Ventas" asp-action="Index"><i class="bi bi-cash-coin"></i> @(User.IsInRole(RolesSistema.Cliente) ? "Mis compras" : "Ventas")</a></li>
                             @if (User.IsInRole(RolesSistema.Admin))
                             {

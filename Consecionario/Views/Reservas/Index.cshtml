@@ -1,5 +1,99 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model List<Reserva>
 @{
+    var f = (FiltroReservasDto)ViewBag.Filtro;
+    bool esPersonal = ViewBag.EsPersonal;
+    var estados = (string[])ViewBag.Estados;
+    ViewData["Title"] = esPersonal ? "Reservas" : "Mis reservas";
+    var cr = new System.Globalization.CultureInfo("en-US");
 }
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h2 class="page-title mb-0">@(esPersonal ? "Reservas de vehículos" : "Mis reservas")</h2>
+    @if (esPersonal)
+    {
+        <div class="d-flex gap-2">
+            <form asp-action="ActualizarVencidas" method="post" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Marca como vencidas las reservas con el plazo cumplido">
+                    <i class="bi bi-arrow-repeat"></i> Actualizar vencidas
+                </button>
+            </form>
+            <a asp-action="Crear" class="btn btn-sm btn-red-custom"><i class="bi bi-plus-circle"></i> Nueva reserva</a>
+        </div>
+    }
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="Estado">Estado</label>
+                <select id="Estado" name="Estado" class="form-select">
+                    <option value="">Todos</option>
+                    @foreach (var e in estados)
+                    {
+                        <option value="@e" selected="@(f.Estado == e)">@e</option>
+                    }
+                </select>
+            </div>
+            @if (esPersonal)
+            {
+                <div class="col-md-4">
+                    <label class="form-label" for="Cliente">Cliente</label>
+                    <input type="text" id="Cliente" name="Cliente" value="@f.Cliente" class="form-control" placeholder="Nombre del cliente" />
+                </div>
+            }
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-red-custom flex-fill"><i class="bi bi-funnel"></i> Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    @if (esPersonal) { <th>Cliente</th> }
+                    <th>Unidad</th>
+                    <th class="text-end">Monto reservado</th>
+                    <th>Estado</th>
+                    <th>Fecha límite</th>
+                    <th class="text-center">Días restantes</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="@(esPersonal ? 8 : 7)" class="text-center text-muted py-4">No hay reservas para mostrar.</td></tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Id</td>
+                        @if (esPersonal) { <td>@r.ClienteNombre</td> }
+                        <td>@(r.Vehiculo == null ? "—" : $"{r.Vehiculo.Marca} {r.Vehiculo.Modelo} {r.Vehiculo.Anio}" + (string.IsNullOrEmpty(r.Vehiculo.Placa) ? "" : $" ({r.Vehiculo.Placa})"))</td>
+                        <td class="text-end text-nowrap">@r.MontoAdelanto.ToString("C2", cr)</td>
+                        <td><partial name="_EstadoReserva" model="r.EstadoReserva" /></td>
+                        <td class="text-nowrap">@r.FechaLimiteFinanciamiento.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">
+                            @if (r.DiasRestantes.HasValue)
+                            {
+                                var dias = r.DiasRestantes.Value;
+                                <span class="@(dias <= 3 ? "text-danger fw-bold" : "")">@dias @(dias == 1 ? "día" : "días")</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="text-end"><a asp-action="Detalles" asp-route-id="@r.Id" class="btn btn-sm btn-outline-dark">Ver</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

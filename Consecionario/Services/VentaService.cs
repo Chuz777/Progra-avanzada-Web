@@ -107,6 +107,15 @@ namespace ConcesionarioN.Services
 
                 // Si el comprador es quien reservó, la reserva se concreta
                 foreach (var r in reservas) r.EstadoReserva = "Concretada";
+
+                // HU-29: si el comprador había apartado la unidad, el apartado se descuenta del saldo
+                var reservaPropia = reservas.FirstOrDefault();
+                if (reservaPropia != null)
+                {
+                    venta.ReservaId = reservaPropia.Id;
+                    venta.MontoApartado = reservaPropia.MontoAdelanto;
+                    venta.SaldoPendiente = Math.Max(0, venta.TotalVenta - reservaPropia.MontoAdelanto);
+                }
             }
             else
             {
