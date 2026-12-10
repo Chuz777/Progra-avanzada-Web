@@ -16,6 +16,8 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 builder.Services.AddScoped<IVentaService, VentaService>();
 builder.Services.AddScoped<IMecanicaService, MecanicaService>();
+builder.Services.AddScoped<IReservaService, ReservaService>();
+builder.Services.AddHostedService<VencimientoReservasHostedService>();
 
 // HU-01: autenticación por cookie
 builder.Services

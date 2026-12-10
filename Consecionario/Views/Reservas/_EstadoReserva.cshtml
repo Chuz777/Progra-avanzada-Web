@@ -1,0 +1,13 @@
+@model string
+@{
+    var clase = Model switch
+    {
+        "Activa" => "bg-success",
+        "En proceso" => "bg-warning text-dark",
+        "Vencida" => "bg-dark",
+        "Cancelada" => "bg-secondary",
+        "Concretada" => "bg-primary",
+        _ => "bg-light text-dark"
+    };
+}
+<span class="badge @clase">@Model</span>

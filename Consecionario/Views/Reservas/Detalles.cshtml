@@ -1,5 +1,73 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model Reserva
 @{
+    ViewData["Title"] = $"Reserva #{Model.Id}";
+    var cr = new System.Globalization.CultureInfo("en-US");
+    bool esPersonal = ViewBag.EsPersonal;
+    int? ventaId = ViewBag.VentaId;
+    var vigente = Model.DiasRestantes.HasValue;
+    var textoUnidad = Model.Vehiculo == null
+        ? "—"
+        : $"{Model.Vehiculo.Marca} {Model.Vehiculo.Modelo} {Model.Vehiculo.Anio}" + (string.IsNullOrEmpty(Model.Vehiculo.Placa) ? "" : $" · {Model.Vehiculo.Placa}");
 }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header card-header-black d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bookmark-check"></i> Reserva #@Model.Id</h5>
+                <partial name="_EstadoReserva" model="Model.EstadoReserva" />
+            </div>
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.ClienteNombre</dd>
+                    <dt class="col-sm-4">Unidad</dt>
+                    <dd class="col-sm-8">
+                        @textoUnidad
+                        @if (Model.Vehiculo != null)
+                        {
+                            <span class="text-muted">(@Model.Vehiculo.Estado)</span>
+                        }
+                    </dd>
+                    <dt class="col-sm-4">Precio de la unidad</dt><dd class="col-sm-8">@(Model.Vehiculo?.Precio.ToString("C2", cr) ?? "—")</dd>
+                    <dt class="col-sm-4">Monto reservado</dt><dd class="col-sm-8"><strong class="text-red-custom">@Model.MontoAdelanto.ToString("C2", cr)</strong></dd>
+                    @if (Model.Vehiculo != null)
+                    {
+                        <dt class="col-sm-4">Saldo si se concreta</dt>
+                        <dd class="col-sm-8">@((Model.Vehiculo.Precio - Model.MontoAdelanto).ToString("C2", cr))</dd>
+                    }
+                    <dt class="col-sm-4">Fecha de reserva</dt><dd class="col-sm-8">@Model.FechaReserva.ToString("dd/MM/yyyy HH:mm")</dd>
+                    <dt class="col-sm-4">Fecha límite</dt><dd class="col-sm-8">@Model.FechaLimiteFinanciamiento.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-4">Días restantes</dt>
+                    <dd class="col-sm-8">
+                        @if (vigente)
+                        {
+                            var dias = Model.DiasRestantes!.Value;
+                            <span class="@(dias <= 3 ? "text-danger fw-bold" : "")">@dias @(dias == 1 ? "día" : "días")</span>
+                        }
+                        else { <span class="text-muted">—</span> }
+                    </dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between flex-wrap gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+
+                @if (ventaId.HasValue)
+                {
+                    <a asp-controller="Ventas" asp-action="Detalles" asp-route-id="@ventaId" class="btn btn-outline-dark"><i class="bi bi-receipt"></i> Ver venta</a>
+                }
+
+                @if (esPersonal && vigente)
+                {
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a asp-action="Editar" asp-route-id="@Model.Id" class="btn btn-outline-warning"><i class="bi bi-pencil"></i> Editar plazo o estado</a>
+                        <a asp-action="Concretar" asp-route-id="@Model.Id" class="btn btn-red-custom"><i class="bi bi-cash-coin"></i> Concretar venta</a>
+                        <form asp-action="Cancelar" asp-route-id="@Model.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('¿Cancelar esta reserva? La unidad volverá a Disponible.');">
+                            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle"></i> Cancelar reserva</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

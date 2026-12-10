@@ -30,6 +30,10 @@ namespace ConcesionarioN.Data.Context
             modelBuilder.Entity<VentaLinea>().HasOne(l => l.Venta).WithMany(v => v.Lineas).HasForeignKey(l => l.VentaId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<VentaLinea>().HasOne(l => l.Accesorio).WithMany().HasForeignKey(l => l.AccesorioId).OnDelete(DeleteBehavior.Restrict);
 
+            // Módulo 5: Reservas
+            modelBuilder.Entity<Reserva>().HasOne(r => r.Cliente).WithMany().HasForeignKey(r => r.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Venta>().HasOne(v => v.Reserva).WithMany().HasForeignKey(v => v.ReservaId).OnDelete(DeleteBehavior.Restrict);
+
             // Módulo 4: Mecánica
             modelBuilder.Entity<TallerCita>().HasOne(t => t.Usuario).WithMany().HasForeignKey(t => t.UsuarioId).OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<CitaIngreso>().HasOne(c => c.Cliente).WithMany().HasForeignKey(c => c.ClienteId).OnDelete(DeleteBehavior.Restrict);

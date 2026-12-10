@@ -1,0 +1,51 @@
+@model Reserva
+@{
+    ViewData["Title"] = $"Concretar venta · reserva #{Model.Id}";
+    var cr = new System.Globalization.CultureInfo("en-US");
+    var metodos = (string[])ViewBag.Metodos;
+    string? metodoIngresado = ViewBag.MetodoIngresado;
+    var precio = Model.Vehiculo?.Precio ?? 0m;
+    var saldo = Math.Max(0m, precio - Model.MontoAdelanto);
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <div class="card">
+            <div class="card-header card-header-black">
+                <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Concretar venta desde la reserva #@Model.Id</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted">Confirme los datos. Se creará la venta con el apartado descontado y la reserva quedará Concretada.</p>
+
+                <dl class="row">
+                    <dt class="col-sm-5">Cliente</dt><dd class="col-sm-7">@Model.ClienteNombre</dd>
+                    <dt class="col-sm-5">Unidad</dt>
+                    <dd class="col-sm-7">@(Model.Vehiculo == null ? "—" : $"{Model.Vehiculo.Marca} {Model.Vehiculo.Modelo} {Model.Vehiculo.Anio}" + (string.IsNullOrEmpty(Model.Vehiculo.Placa) ? "" : $" ({Model.Vehiculo.Placa})"))</dd>
+                    <dt class="col-sm-5">Precio de la unidad</dt><dd class="col-sm-7">@precio.ToString("C2", cr)</dd>
+                    <dt class="col-sm-5">Apartado ya pagado</dt><dd class="col-sm-7">− @Model.MontoAdelanto.ToString("C2", cr)</dd>
+                    <dt class="col-sm-5">Saldo pendiente</dt><dd class="col-sm-7"><strong class="text-red-custom">@saldo.ToString("C2", cr)</strong></dd>
+                </dl>
+
+                <form asp-action="Concretar" asp-route-id="@Model.Id" method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="metodoPago">Método de pago</label>
+                        <select id="metodoPago" name="metodoPago" class="form-select">
+                            <option value="">— Seleccione —</option>
+                            @foreach (var m in metodos)
+                            {
+                                <option value="@m" selected="@(metodoIngresado == m)">@m</option>
+                            }
+                        </select>
+                        @Html.ValidationMessage("metodoPago", new { @class = "text-danger small" })
+                    </div>
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger small mb-3" })
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-red-custom">Confirmar y concretar venta</button>
+                        <a asp-action="Detalles" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,5 +1,83 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model ReservaCrearDto
 @{
+    ViewData["Title"] = "Nueva reserva";
+    var clientes = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Clientes;
+    var vehiculos = (List<Vehiculo>)ViewBag.Vehiculos;
+    var cr = new System.Globalization.CultureInfo("en-US");
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <div class="card">
+            <div class="card-header card-header-black">
+                <h5 class="mb-0"><i class="bi bi-bookmark-plus"></i> Nueva reserva</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Crear" method="post" novalidate>
+                    <div class="mb-3">
+                        <label asp-for="ClienteId" class="form-label">Cliente</label>
+                        <select asp-for="ClienteId" class="form-select">
+                            <option value="">— Seleccione un cliente —</option>
+                            @foreach (var c in clientes)
+                            {
+                                <option value="@c.Value" selected="@(Model.ClienteId.ToString() == c.Value)">@c.Text</option>
+                            }
+                        </select>
+                        <span asp-validation-for="ClienteId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="VehiculoId" class="form-label">Unidad</label>
+                        <select asp-for="VehiculoId" class="form-select" id="VehiculoId">
+                            <option value="">— Seleccione una unidad —</option>
+                            @foreach (var v in vehiculos)
+                            {
+                                <option value="@v.Id" data-precio="@v.Precio.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" selected="@(Model.VehiculoId == v.Id)">
+                                    @v.Marca @v.Modelo @v.Anio · @(v.Placa ?? "sin placa") — @v.Precio.ToString("C2", cr)
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="VehiculoId" class="text-danger small"></span>
+                        <div class="form-text" id="textoPrecio">Solo aparecen las unidades Disponibles.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MontoApartado" class="form-label">Monto de apartado ($)</label>
+                            <input asp-for="MontoApartado" type="text" inputmode="decimal" class="form-control" placeholder="Ej. 1000" />
+                            <span asp-validation-for="MontoApartado" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FechaLimite" class="form-label">Fecha límite</label>
+                            <input asp-for="FechaLimite" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   value="@(Model.FechaLimite?.ToString("yyyy-MM-dd"))" />
+                            <span asp-validation-for="FechaLimite" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-2">
+                        <button type="submit" class="btn btn-red-custom">Guardar reserva</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Muestra el precio de la unidad elegida como referencia para el apartado
+        const selectUnidad = document.getElementById("VehiculoId");
+        const textoPrecio = document.getElementById("textoPrecio");
+        function mostrarPrecio() {
+            const opcion = selectUnidad.options[selectUnidad.selectedIndex];
+            const precio = opcion ? opcion.getAttribute("data-precio") : null;
+            textoPrecio.textContent = precio
+                ? "Precio de la unidad: $" + Number(precio).toLocaleString("en-US", { minimumFractionDigits: 2 }) + ". El apartado no puede superarlo."
+                : "Solo aparecen las unidades Disponibles.";
+        }
+        selectUnidad.addEventListener("change", mostrarPrecio);
+        mostrarPrecio();
+    </script>
 }
