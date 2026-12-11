@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace ConcesionarioN.Controllers
 {
     // Módulo 4: Mecánica (recepciones de taller y citas de ingreso)
-  
+    [AllowAnonymous]
     public class MecanicaController : Controller
     {
         private readonly IMecanicaService _mecanica;

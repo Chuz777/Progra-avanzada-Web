@@ -1,7 +1,9 @@
 ﻿@model List<ConcesionarioN.Controllers.ItemCarrito>
 @{
     ViewData["Title"] = "Carrito de compras";
+    var cr = new System.Globalization.CultureInfo("en-US");
     var total = Model.Sum(x => x.Precio * x.Cantidad);
+    var metodos = (string[])ViewBag.Metodos;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -13,6 +15,7 @@
 {
     <div class="card">
         <div class="card-body text-center text-muted py-5">
+            <i class="bi bi-cart3 fs-1 d-block mb-2"></i>
             Tu carrito está vacío.
         </div>
     </div>
@@ -26,9 +29,9 @@ else
                     <tr>
                         <th>Accesorio</th>
                         <th>Categoría</th>
-                        <th>Precio</th>
+                        <th class="text-end">Precio</th>
                         <th>Cantidad</th>
-                        <th>Subtotal</th>
+                        <th class="text-end">Subtotal</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -38,14 +41,19 @@ else
                         <tr>
                             <td>@item.Nombre</td>
                             <td>@item.Categoria</td>
-                            <td>@item.Precio.ToString("C")</td>
-                            <td>@item.Cantidad</td>
-                            <td>@((item.Precio * item.Cantidad).ToString("C"))</td>
+                            <td class="text-end">@item.Precio.ToString("C2", cr)</td>
+                            <td>
+                                <form asp-action="Actualizar" method="post" class="d-inline-flex gap-1">
+                                    <input type="hidden" name="accesorioId" value="@item.AccesorioId" />
+                                    <input type="number" name="cantidad" min="1" value="@item.Cantidad" class="form-control form-control-sm" style="width: 80px;" />
+                                    <button type="submit" class="btn btn-sm btn-outline-dark" title="Actualizar cantidad"><i class="bi bi-arrow-repeat"></i></button>
+                                </form>
+                            </td>
+                            <td class="text-end">@((item.Precio * item.Cantidad).ToString("C2", cr))</td>
                             <td class="text-end">
                                 <form asp-action="Quitar" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="accesorioId" value="@item.AccesorioId" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Quitar"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
                         </tr>
@@ -53,13 +61,24 @@ else
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-            <strong class="fs-5">Total: @total.ToString("C")</strong>
-            <form asp-action="FinalizarCompra" method="post">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-red-custom">
-                    <i class="bi bi-bag-check"></i> Comprar
-                </button>
+        <div class="card-footer bg-white">
+            <form asp-action="FinalizarCompra" method="post" class="row g-3 align-items-end justify-content-between">
+                <div class="col-md-4">
+                    <label class="form-label" for="metodoPago">Método de pago</label>
+                    <select id="metodoPago" name="metodoPago" class="form-select" required>
+                        <option value="">— Seleccione —</option>
+                        @foreach (var m in metodos)
+                        {
+                            <option value="@m">@m</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-auto d-flex align-items-center gap-4">
+                    <strong class="fs-5">Total: @total.ToString("C2", cr)</strong>
+                    <button type="submit" class="btn btn-red-custom">
+                        <i class="bi bi-bag-check"></i> Comprar
+                    </button>
+                </div>
             </form>
         </div>
     </div>

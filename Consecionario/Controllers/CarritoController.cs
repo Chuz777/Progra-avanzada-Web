@@ -1,5 +1,9 @@
-﻿using System.Text.Json;
+﻿using System.Security.Claims;
+using System.Text.Json;
 using ConcesionarioN.Data.Context;
+using ConcesionarioN.DTOs;
+using ConcesionarioN.Services;
+using ConcesionarioN.Validations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,14 +19,17 @@ namespace ConcesionarioN.Controllers
         public int Cantidad { get; set; }
     }
 
+    // Carrito de accesorios estilo tienda. Para comprar hay que tener cuenta (rol Cliente).
     public class CarritoController : Controller
     {
         private const string SessionKey = "CarritoAccesorios";
         private readonly ConcesionarioNDbContext _context;
+        private readonly IVentaService _ventas;
 
-        public CarritoController(ConcesionarioNDbContext context)
+        public CarritoController(ConcesionarioNDbContext context, IVentaService ventas)
         {
             _context = context;
+            _ventas = ventas;
         }
 
         private List<ItemCarrito> ObtenerCarrito()
@@ -37,6 +44,12 @@ namespace ConcesionarioN.Controllers
             HttpContext.Session.SetString(SessionKey, JsonSerializer.Serialize(items));
         }
 
+        private int IdActual() =>
+            int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
+
+        private bool EsPersonal() => User.IsInRole(RolesSistema.Admin) || User.IsInRole(RolesSistema.Dependiente);
+
+        // Sin sesión se manda al registro; el personal vende desde el módulo de Ventas
         private IActionResult? ExigirCuenta()
         {
             if (User.Identity?.IsAuthenticated != true)
@@ -44,6 +57,13 @@ namespace ConcesionarioN.Controllers
                 TempData["Error"] = "Debes registrarte o iniciar sesión para comprar accesorios.";
                 return RedirectToAction("Registro", "Account", new { returnUrl = Url.Action("Index", "Accesorios") });
             }
+
+            if (EsPersonal())
+            {
+                TempData["Error"] = "El carrito es para clientes. Para vender accesorios usa Ventas → Vender accesorios.";
+                return RedirectToAction("Index", "Accesorios");
+            }
+
             return null;
         }
 
@@ -53,6 +73,7 @@ namespace ConcesionarioN.Controllers
             var redir = ExigirCuenta();
             if (redir != null) return redir;
 
+            ViewBag.Metodos = MetodosPago.Todos;
             return View(ObtenerCarrito());
         }
 
@@ -106,6 +127,46 @@ namespace ConcesionarioN.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Cambia la cantidad de un producto ya agregado
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Actualizar(int accesorioId, int cantidad)
+        {
+            var redir = ExigirCuenta();
+            if (redir != null) return redir;
+
+            var carrito = ObtenerCarrito();
+            var item = carrito.FirstOrDefault(x => x.AccesorioId == accesorioId);
+            if (item == null) return RedirectToAction(nameof(Index));
+
+            if (cantidad < 1)
+            {
+                TempData["Error"] = "La cantidad debe ser al menos 1. Usa el botón de la papelera para quitar el producto.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var stock = await _context.Accesorios.AsNoTracking()
+                .Where(a => a.Id == accesorioId).Select(a => (int?)a.Stock).FirstOrDefaultAsync();
+            if (stock == null)
+            {
+                carrito.Remove(item);
+                GuardarCarrito(carrito);
+                TempData["Error"] = "El accesorio ya no existe y se quitó del carrito.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (cantidad > stock.Value)
+            {
+                TempData["Error"] = $"Solo hay {stock.Value} unidad(es) disponibles de {item.Nombre}.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            item.Cantidad = cantidad;
+            GuardarCarrito(carrito);
+            return RedirectToAction(nameof(Index));
+        }
+
         [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -121,10 +182,11 @@ namespace ConcesionarioN.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // La compra se registra como una venta (HU-14): descuenta stock y aparece en "Mis compras" y en el dashboard
         [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> FinalizarCompra()
+        public async Task<IActionResult> FinalizarCompra(string? metodoPago)
         {
             var redir = ExigirCuenta();
             if (redir != null) return redir;
@@ -136,22 +198,25 @@ namespace ConcesionarioN.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            foreach (var item in carrito)
+            var dto = new VentaAccesoriosDto
             {
-                var acc = await _context.Accesorios.FirstOrDefaultAsync(a => a.Id == item.AccesorioId);
-                if (acc == null || acc.Stock < item.Cantidad)
-                {
-                    TempData["Error"] = $"Stock insuficiente para '{item.Nombre}'.";
-                    return RedirectToAction(nameof(Index));
-                }
-                acc.Stock -= item.Cantidad;
+                ClienteId = IdActual(),
+                MetodoPago = metodoPago ?? string.Empty,
+                Notas = "Compra en línea desde el carrito.",
+                Lineas = carrito.Select(i => new LineaAccesorioDto { AccesorioId = i.AccesorioId, Cantidad = i.Cantidad }).ToList()
+            };
+
+            // Sin vendedor: la compra la hace el propio cliente
+            var resultado = await _ventas.RegistrarAccesoriosAsync(dto, null);
+            if (!resultado.Exito)
+            {
+                TempData["Error"] = string.Join(" ", resultado.Errores.Select(e => e.Mensaje).Distinct());
+                return RedirectToAction(nameof(Index));
             }
 
-            await _context.SaveChangesAsync();
             HttpContext.Session.Remove(SessionKey);
-
-            TempData["Exito"] = "¡Compra realizada con éxito!";
-            return RedirectToAction("Index", "Accesorios");
+            TempData["Exito"] = "¡Compra realizada con éxito! Aquí está el detalle de tu compra.";
+            return RedirectToAction("Detalles", "Ventas", new { id = resultado.VentaId });
         }
     }
 }

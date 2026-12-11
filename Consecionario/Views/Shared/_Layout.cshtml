@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -52,11 +53,14 @@
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link px-2" asp-controller="Carrito" asp-action="Index">
-                                    <i class="bi bi-cart3"></i> Carrito
-                                </a>
-                            </li>
+                            @if (!User.IsInRole(RolesSistema.Admin) && !User.IsInRole(RolesSistema.Dependiente))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link px-2" asp-controller="Carrito" asp-action="Index">
+                                        <i class="bi bi-cart3"></i> Carrito
+                                    </a>
+                                </li>
+                            }
                             <li class="nav-item"><a class="nav-link px-2" asp-controller="Reservas" asp-action="Index"><i class="bi bi-bookmark-check"></i> @(User.IsInRole(RolesSistema.Cliente) ? "Mis reservas" : "Reservas")</a></li>
                             <li class="nav-item"><a class="nav-link px-2" asp-controller="Ventas" asp-action="Index"><i class="bi bi-cash-coin"></i> @(User.IsInRole(RolesSistema.Cliente) ? "Mis compras" : "Ventas")</a></li>
                             @if (User.IsInRole(RolesSistema.Admin))

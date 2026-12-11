@@ -1,6 +1,7 @@
 @model IEnumerable<Accesorio>
 @{
     ViewData["Title"] = "Accesorios";
+    var esPersonal = User.IsInRole(RolesSistema.Admin) || User.IsInRole(RolesSistema.Dependiente);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -27,6 +28,8 @@ else
             <div class="col-sm-6 col-lg-3">
                 <div class="card h-100 shadow-sm">
                     <partial name="_TarjetaCatalogo" model="@((a.Id, "Accesorios", a.Nombre, subtitulo, a.Precio, estadoBadge, a.ImagenUrl, "bi-gear"))" />
+                    @if (!esPersonal)
+                    {
                     <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
                         <form asp-controller="Carrito" asp-action="Agregar" method="post">
                             @Html.AntiForgeryToken()
@@ -37,6 +40,7 @@ else
                             </button>
                         </form>
                     </div>
+                    }
                 </div>
             </div>
         }
