@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace ConcesionarioN.Controllers
 {
     // Módulo 4: Mecánica (recepciones de taller y citas de ingreso)
-    [Authorize]
+  
     public class MecanicaController : Controller
     {
         private readonly IMecanicaService _mecanica;
@@ -28,8 +28,21 @@ namespace ConcesionarioN.Controllers
 
         // ---------- HU-21: recepciones. El Cliente solo ve sus vehículos (HU-21/CA-02) ----------
 
+        private IActionResult? ExigirRegistro()
+        {
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                TempData["Error"] = "Debes registrarte o iniciar sesión para acceder a las ventanas de taller.";
+                return RedirectToAction("Registro", "Account", new { returnUrl = Request.Path + Request.QueryString });
+            }
+            return null;
+        }
+
         public async Task<IActionResult> Index(FiltroRecepcionesDto filtro)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+
             var soloCliente = EsCliente() ? IdActual() : (int?)null;
 
             ViewBag.Filtro = filtro;
@@ -39,6 +52,9 @@ namespace ConcesionarioN.Controllers
 
         public async Task<IActionResult> Detalles(int? id)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+
             if (id == null) return NotFound();
             var recepcion = await _mecanica.ObtenerRecepcionAsync(id.Value);
             if (recepcion == null) return NotFound();
@@ -59,19 +75,25 @@ namespace ConcesionarioN.Controllers
             ViewBag.Placas = await _mecanica.PlacasPorClienteAsync();
         }
 
-        [Authorize(Roles = "Admin,Dependiente")]
         [HttpGet]
         public async Task<IActionResult> Crear()
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+            if (!EsPersonal()) return Forbid();
+
             await CargarListasRecepcionAsync();
             return View(new RecepcionCrearDto());
         }
 
-        [Authorize(Roles = "Admin,Dependiente")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(RecepcionCrearDto dto)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+            if (!EsPersonal()) return Forbid();
+
             ModelState.Clear();
 
             var resultado = await _mecanica.RegistrarRecepcionAsync(dto);
@@ -86,24 +108,28 @@ namespace ConcesionarioN.Controllers
             return RedirectToAction(nameof(Detalles), new { id = resultado.Id });
         }
 
-        [Authorize(Roles = "Admin,Dependiente")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CambiarEstado(int id, string nuevoEstado)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+            if (!EsPersonal()) return Forbid();
+
             var resultado = await _mecanica.CambiarEstadoAsync(id, nuevoEstado);
             if (resultado.Exito) TempData["Exito"] = resultado.Mensaje;
             else TempData["Error"] = resultado.Mensaje;
             return RedirectToAction(nameof(Detalles), new { id });
         }
 
-        // ---------- HU-22: solo Admin ----------
-
-        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+            if (!User.IsInRole(RolesSistema.Admin)) return Forbid();
+
             var resultado = await _mecanica.EliminarRecepcionAsync(id);
             if (!resultado.Exito)
             {
@@ -146,6 +172,9 @@ namespace ConcesionarioN.Controllers
         [HttpGet]
         public async Task<IActionResult> Agendar(DateTime? fecha, int? clienteId, string? placa)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+
             var dia = (fecha ?? ProximoDiaHabil()).Date;
             var dto = new CitaDto
             {
@@ -162,6 +191,9 @@ namespace ConcesionarioN.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Agendar(CitaDto dto)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+
             ModelState.Clear();
 
             // El Cliente solo agenda a su nombre
@@ -183,6 +215,9 @@ namespace ConcesionarioN.Controllers
 
         public async Task<IActionResult> Agenda(string? vista, DateTime? fecha)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+
             var soloCliente = EsCliente() ? IdActual() : (int?)null;
             ViewBag.EsPersonal = EsPersonal();
             return View(await _mecanica.AgendaAsync(vista, fecha, soloCliente));
@@ -191,6 +226,9 @@ namespace ConcesionarioN.Controllers
         [HttpGet]
         public async Task<IActionResult> Reprogramar(int? id, DateTime? fecha)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+
             if (id == null) return NotFound();
             var cita = await _mecanica.ObtenerCitaAsync(id.Value);
             if (cita == null) return NotFound();
@@ -214,6 +252,9 @@ namespace ConcesionarioN.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reprogramar(int id, CitaDto dto)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+
             ModelState.Clear();
 
             var cita = await _mecanica.ObtenerCitaAsync(id);
@@ -238,6 +279,9 @@ namespace ConcesionarioN.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancelar(int id)
         {
+            var redir = ExigirRegistro();
+            if (redir != null) return redir;
+
             var cita = await _mecanica.ObtenerCitaAsync(id);
             if (cita == null) return NotFound();
             if (EsCliente() && cita.ClienteId != IdActual()) return NotFound();
