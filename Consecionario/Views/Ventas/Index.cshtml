@@ -14,6 +14,9 @@
         <div class="d-flex gap-2">
             <a asp-action="CrearUnidad" class="btn btn-sm btn-red-custom"><i class="bi bi-car-front"></i> Vender vehículo o moto</a>
             <a asp-action="CrearAccesorios" class="btn btn-sm btn-red-custom"><i class="bi bi-gear"></i> Vender accesorios</a>
+            <a asp-controller="Clientes" asp-action="Crear" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="btn btn-sm btn-outline-red-custom">
+                <i class="bi bi-person-plus"></i> Nuevo cliente
+            </a>
         </div>
     }
 </div>
@@ -59,7 +62,10 @@
             <thead>
                 <tr>
                     <th>Fecha</th>
-                    <th>Cliente</th>
+                    @if (esPersonal)
+                    {
+                        <th>Cliente</th>
+                    }
                     <th>Producto</th>
                     <th class="text-end">Total</th>
                     <th>Vendedor</th>
@@ -70,19 +76,29 @@
             <tbody>
                 @if (!Model.Any())
                 {
-                    <tr><td colspan="7" class="text-center text-muted py-4">No se encontraron ventas.</td></tr>
+                    <tr><td colspan="@(esPersonal ? 7 : 6)" class="text-center text-muted py-4">No se encontraron ventas.</td></tr>
                 }
                 @foreach (var v in Model)
                 {
                     <tr class="@(v.Anulada ? "text-muted" : "")">
                         <td class="text-nowrap">@v.FechaVenta.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@v.ClienteNombre</td>
+                        @if (esPersonal)
+                        {
+                            <td>@v.ClienteNombre</td>
+                        }
                         <td>@v.Descripcion</td>
                         <td class="text-end text-nowrap">@v.TotalVenta.ToString("C2", cr)</td>
                         <td>@(v.Vendedor?.Nombre ?? "Compra en línea")</td>
                         <td>
-                            @if (v.Anulada) { <span class="badge bg-secondary">Anulada</span> }
-                            else { <span class="badge bg-success">Registrada</span> }
+                            @if (v.Anulada)
+                            {
+                                <span class="badge bg-secondary">Anulada</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-success">Registrada</span>
+                            }
                         </td>
                         <td class="text-end"><a asp-action="Detalles" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary" title="Detalle"><i class="bi bi-eye"></i></a></td>
                     </tr>
@@ -91,7 +107,7 @@
         </table>
     </div>
     <div class="card-footer bg-white d-flex justify-content-between">
-        <span class="text-muted small">@Model.Count venta(s)</span>
+        <span class="text-muted small">@Model.Count @(esPersonal ? "venta(s)" : "compra(s)")</span>
         <strong>Total (sin anuladas): @totalListado.ToString("C2", cr)</strong>
     </div>
 </div>

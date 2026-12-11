@@ -1,6 +1,7 @@
 @model LoginDto
 @{
     ViewData["Title"] = "Iniciar sesión";
+    var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
 <div class="row justify-content-center">
@@ -15,7 +16,13 @@
                     <div class="alert alert-success">@exito</div>
                 }
 
-                <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+                @* Muestra errores o avisos como la cancelación del inicio de sesión con Google *@
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="alert alert-warning">@error</div>
+                }
+
+                <form asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" novalidate>
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
                     <div class="mb-3">
@@ -30,9 +37,16 @@
                     </div>
                     <button type="submit" class="btn btn-red-custom w-100">Iniciar sesión</button>
                 </form>
+
+                <hr class="my-3" />
+
+                <!-- Acceso rápido con cuenta de Google -->
+                <a asp-action="LoginGoogle" asp-route-returnUrl="@returnUrl" class="btn btn-outline-dark w-100">
+                    <i class="bi bi-google text-red-custom"></i> Continuar con Google
+                </a>
             </div>
             <div class="card-footer text-center bg-white">
-                ¿No tiene cuenta? <a asp-action="Registro" class="text-red-custom">Regístrese como cliente</a>
+                ¿No tiene cuenta? <a asp-action="Registro" asp-route-returnUrl="@returnUrl" class="text-red-custom">Regístrese como cliente</a>
             </div>
         </div>
     </div>

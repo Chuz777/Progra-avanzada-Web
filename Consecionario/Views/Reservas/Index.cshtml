@@ -5,6 +5,7 @@
     var estados = (string[])ViewBag.Estados;
     ViewData["Title"] = esPersonal ? "Reservas" : "Mis reservas";
     var cr = new System.Globalization.CultureInfo("en-US");
+    var totalReservado = Model.Sum(r => r.MontoAdelanto);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -95,5 +96,9 @@
                 }
             </tbody>
         </table>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between">
+        <span class="text-muted small">@Model.Count reserva(s)</span>
+        <strong>Total reservado: @totalReservado.ToString("C2", cr)</strong>
     </div>
 </div>

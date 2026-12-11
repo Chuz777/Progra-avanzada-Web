@@ -19,7 +19,10 @@
             </div>
             <div class="card-body p-4">
                 <dl class="row mb-0">
-                    <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.ClienteNombre</dd>
+                    @if (esPersonal)
+                    {
+                        <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.ClienteNombre</dd>
+                    }
                     <dt class="col-sm-4">Unidad</dt>
                     <dd class="col-sm-8">
                         @textoUnidad

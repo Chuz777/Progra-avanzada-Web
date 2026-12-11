@@ -46,12 +46,31 @@
                     <dd class="col-sm-8"><strong class="text-red-custom">@Model.Precio.ToString("C0", new System.Globalization.CultureInfo("en-US"))</strong></dd>
                 </dl>
             </div>
-            <div class="card-footer bg-light d-flex justify-content-between">
+            <div class="card-footer bg-light d-flex justify-content-between align-items-center gap-2">
                 <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
-                @if (User.IsInRole(RolesSistema.Admin) || User.IsInRole(RolesSistema.Dependiente))
-                {
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-red-custom"><i class="bi bi-pencil"></i> Editar</a>
-                }
+                <div class="d-flex gap-2">
+                    @if (Model.Estado == "Disponible")
+                    {
+                        if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-controller="Reservas" asp-action="Crear" asp-route-vehiculoId="@Model.Id" class="btn btn-red-custom">
+                                <i class="bi bi-bookmark-plus"></i> Reservar
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Registro"
+                               asp-route-returnUrl="@Url.Action("Crear", "Reservas", new { vehiculoId = Model.Id })"
+                               class="btn btn-red-custom">
+                                <i class="bi bi-bookmark-plus"></i> Reservar
+                            </a>
+                        }
+                    }
+                    @if (User.IsInRole(RolesSistema.Admin) || User.IsInRole(RolesSistema.Dependiente))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Editar</a>
+                    }
+                </div>
             </div>
         </div>
     </div>

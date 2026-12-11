@@ -93,6 +93,17 @@
                                 else { <span class="badge bg-secondary">Cancelada</span> }
                             </td>
                             <td class="text-end text-nowrap">
+                                @if (esPersonal && programada)
+                                {
+                                    <a asp-action="Crear"
+                                       asp-route-clienteId="@c.ClienteId"
+                                       asp-route-placa="@c.PlacaVehiculo"
+                                       asp-route-motivo="@c.Motivo"
+                                       class="btn btn-sm btn-outline-success"
+                                       title="Recibir vehículo en taller">
+                                        <i class="bi bi-box-arrow-in-down"></i>
+                                    </a>
+                                }
                                 @if (programada && c.FechaHora > DateTime.Now)
                                 {
                                     <a asp-action="Reprogramar" asp-route-id="@c.Id" class="btn btn-sm btn-outline-warning" title="Reprogramar"><i class="bi bi-calendar-event"></i></a>
