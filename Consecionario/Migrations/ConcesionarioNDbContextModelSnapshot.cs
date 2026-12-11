@@ -228,6 +228,10 @@ namespace ConcesionarioN.Migrations
                     b.Property<DateTime>("FechaIngreso")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("NotasTaller")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("PlacaVehiculo")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

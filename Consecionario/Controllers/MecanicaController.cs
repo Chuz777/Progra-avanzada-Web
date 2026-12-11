@@ -76,14 +76,19 @@ namespace ConcesionarioN.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Crear()
+        public async Task<IActionResult> Crear(int? clienteId = null, string? placa = null, string? motivo = null)
         {
             var redir = ExigirRegistro();
             if (redir != null) return redir;
             if (!EsPersonal()) return Forbid();
 
             await CargarListasRecepcionAsync();
-            return View(new RecepcionCrearDto());
+            return View(new RecepcionCrearDto
+            {
+                ClienteId = clienteId,
+                PlacaVehiculo = placa ?? string.Empty,
+                DescripcionProblema = motivo ?? string.Empty
+            });
         }
 
         [HttpPost]
@@ -110,13 +115,13 @@ namespace ConcesionarioN.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CambiarEstado(int id, string nuevoEstado)
+        public async Task<IActionResult> CambiarEstado(int id, string nuevoEstado, string? notasTaller = null)
         {
             var redir = ExigirRegistro();
             if (redir != null) return redir;
             if (!EsPersonal()) return Forbid();
 
-            var resultado = await _mecanica.CambiarEstadoAsync(id, nuevoEstado);
+            var resultado = await _mecanica.CambiarEstadoAsync(id, nuevoEstado, notasTaller);
             if (resultado.Exito) TempData["Exito"] = resultado.Mensaje;
             else TempData["Error"] = resultado.Mensaje;
             return RedirectToAction(nameof(Detalles), new { id });

@@ -1,8 +1,9 @@
 @model ReservaCrearDto
 @{
     ViewData["Title"] = "Nueva reserva";
-    var clientes = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Clientes;
-    var vehiculos = (List<Vehiculo>)ViewBag.Vehiculos;
+    // Evita NullReferenceException cuando el usuario es Cliente y no se carga lista de clientes
+    var clientes = ViewBag.Clientes as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+    var vehiculos = ViewBag.Vehiculos as List<Vehiculo> ?? new List<Vehiculo>();
     var cr = new System.Globalization.CultureInfo("en-US");
 }
 
@@ -14,17 +15,26 @@
             </div>
             <div class="card-body p-4">
                 <form asp-action="Crear" method="post" novalidate>
-                    <div class="mb-3">
-                        <label asp-for="ClienteId" class="form-label">Cliente</label>
-                        <select asp-for="ClienteId" class="form-select">
-                            <option value="">— Seleccione un cliente —</option>
-                            @foreach (var c in clientes)
-                            {
-                                <option value="@c.Value" selected="@(Model.ClienteId.ToString() == c.Value)">@c.Text</option>
-                            }
-                        </select>
-                        <span asp-validation-for="ClienteId" class="text-danger small"></span>
-                    </div>
+                    @* Si el usuario autenticado es Cliente, se envía su propio ID oculto y no puede ver la lista de otros clientes *@
+                    @if (User.IsInRole(RolesSistema.Cliente))
+                    {
+                        <input type="hidden" asp-for="ClienteId" />
+                    }
+                    else
+                    {
+                        @* Admin y Dependiente seleccionan el cliente al que corresponde la reserva *@
+                        <div class="mb-3">
+                            <label asp-for="ClienteId" class="form-label">Cliente</label>
+                            <select asp-for="ClienteId" class="form-select">
+                                <option value="">— Seleccione un cliente —</option>
+                                @foreach (var c in clientes)
+                                {
+                                    <option value="@c.Value" selected="@(Model.ClienteId.ToString() == c.Value)">@c.Text</option>
+                                }
+                            </select>
+                            <span asp-validation-for="ClienteId" class="text-danger small"></span>
+                        </div>
+                    }
 
                     <div class="mb-3">
                         <label asp-for="VehiculoId" class="form-label">Unidad</label>
@@ -67,7 +77,7 @@
 
 @section Scripts {
     <script>
-        // Muestra el precio de la unidad elegida como referencia para el apartado
+        // Muestra el precio de lo elegido como referencia para el apartado
         const selectUnidad = document.getElementById("VehiculoId");
         const textoPrecio = document.getElementById("textoPrecio");
         function mostrarPrecio() {

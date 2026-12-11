@@ -44,6 +44,7 @@ else
                             <td class="text-end">@item.Precio.ToString("C2", cr)</td>
                             <td>
                                 <form asp-action="Actualizar" method="post" class="d-inline-flex gap-1">
+                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="accesorioId" value="@item.AccesorioId" />
                                     <input type="number" name="cantidad" min="1" value="@item.Cantidad" class="form-control form-control-sm" style="width: 80px;" />
                                     <button type="submit" class="btn btn-sm btn-outline-dark" title="Actualizar cantidad"><i class="bi bi-arrow-repeat"></i></button>
@@ -52,6 +53,7 @@ else
                             <td class="text-end">@((item.Precio * item.Cantidad).ToString("C2", cr))</td>
                             <td class="text-end">
                                 <form asp-action="Quitar" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="accesorioId" value="@item.AccesorioId" />
                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="Quitar"><i class="bi bi-trash"></i></button>
                                 </form>
@@ -62,7 +64,8 @@ else
             </table>
         </div>
         <div class="card-footer bg-white">
-            <form asp-action="FinalizarCompra" method="post" class="row g-3 align-items-end justify-content-between">
+            <form id="formFinalizarCompra" asp-action="FinalizarCompra" method="post" class="row g-3 align-items-end justify-content-between">
+                @Html.AntiForgeryToken()
                 <div class="col-md-4">
                     <label class="form-label" for="metodoPago">Método de pago</label>
                     <select id="metodoPago" name="metodoPago" class="form-select" required>
@@ -75,11 +78,65 @@ else
                 </div>
                 <div class="col-md-auto d-flex align-items-center gap-4">
                     <strong class="fs-5">Total: @total.ToString("C2", cr)</strong>
-                    <button type="submit" class="btn btn-red-custom">
+                    <button type="button" id="btnAbrirModalCaja" class="btn btn-red-custom">
                         <i class="bi bi-bag-check"></i> Comprar
                     </button>
                 </div>
             </form>
         </div>
     </div>
+
+    <div class="modal fade" id="modalPasarCaja" tabindex="-1" aria-labelledby="modalPasarCajaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-black-custom text-white border-bottom-red">
+                    <h5 class="modal-title" id="modalPasarCajaLabel">
+                        <i class="bi bi-cash-coin text-red-custom"></i> Confirmación de compra
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <i class="bi bi-shop-window fs-1 text-red-custom d-block mb-3"></i>
+                    <p class="fs-5 fw-semibold mb-2">Por favor pase por las cajas para hacer efectivo el pago.</p>
+                    <p class="text-muted mb-0">
+                        Método seleccionado: <strong id="textoMetodoModal"></strong> · Total a cancelar: <strong>@total.ToString("C2", cr)</strong>
+                    </p>
+                </div>
+                <div class="modal-footer bg-light justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="btnConfirmarCompraCaja" class="btn btn-red-custom">
+                        <i class="bi bi-check-circle"></i> Entendido, finalizar compra
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 }
+
+@section Scripts {
+    <script>
+        const formCompra = document.getElementById("formFinalizarCompra");
+        const selectMetodo = document.getElementById("metodoPago");
+        const btnAbrirModal = document.getElementById("btnAbrirModalCaja");
+        const btnConfirmar = document.getElementById("btnConfirmarCompraCaja");
+        const textoMetodoModal = document.getElementById("textoMetodoModal");
+
+        if (btnAbrirModal && formCompra) {
+            const modalCaja = new bootstrap.Modal(document.getElementById("modalPasarCaja"));
+
+            btnAbrirModal.addEventListener("click", function () {
+                if (!formCompra.checkValidity()) {
+                    formCompra.reportValidity();
+                    return;
+                }
+                textoMetodoModal.textContent = selectMetodo.value;
+                modalCaja.show();
+            });
+
+            btnConfirmar.addEventListener("click", function () {
+                formCompra.submit();
+            });
+        }
+    </script>
+}
+```[cite: 21, 34]

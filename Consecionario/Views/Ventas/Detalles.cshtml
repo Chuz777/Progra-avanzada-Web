@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = $"Venta #{Model.Id}";
     var cr = new System.Globalization.CultureInfo("en-US");
+    bool esPersonal = User.IsInRole(RolesSistema.Admin) || User.IsInRole(RolesSistema.Dependiente);
 }
 
 <div class="row justify-content-center">
@@ -9,28 +10,50 @@
         <div class="card">
             <div class="card-header card-header-black d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="bi bi-receipt"></i> Venta #@Model.Id</h5>
-                @if (Model.Anulada) { <span class="badge bg-secondary">Anulada</span> }
-                else { <span class="badge bg-success">Registrada</span> }
+                @if (Model.Anulada)
+                {
+                    <span class="badge bg-secondary">Anulada</span>
+                }
+                else
+                {
+
+                    <span class="badge bg-success">Registrada</span>
+                }
             </div>
             <div class="card-body p-4">
                 <dl class="row mb-0">
-                    <dt class="col-sm-4">Fecha</dt><dd class="col-sm-8">@Model.FechaVenta.ToString("dd/MM/yyyy HH:mm")</dd>
-                    <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.ClienteNombre</dd>
-                    <dt class="col-sm-4">Vendedor</dt><dd class="col-sm-8">@(Model.Vendedor?.Nombre ?? "Compra en línea")</dd>
-                    <dt class="col-sm-4">Tipo</dt><dd class="col-sm-8">@Model.Tipo</dd>
-                    <dt class="col-sm-4">Producto</dt><dd class="col-sm-8">@Model.Descripcion</dd>
-                    <dt class="col-sm-4">Método de pago</dt><dd class="col-sm-8">@Model.MetodoPago</dd>
-                    <dt class="col-sm-4">Notas</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Notas) ? "—" : Model.Notas)</dd>
-                    <dt class="col-sm-4">Total</dt><dd class="col-sm-8"><strong class="text-red-custom">@Model.TotalVenta.ToString("C2", cr)</strong></dd>
+                    <dt class="col-sm-4">Fecha</dt>
+                    <dd class="col-sm-8">@Model.FechaVenta.ToString("dd/MM/yyyy HH:mm")</dd>
+                    @if (esPersonal)
+                    {
+                        <dt class="col-sm-4">Cliente</dt>
+                        <dd class="col-sm-8">@Model.ClienteNombre</dd>
+                    }
+                    <dt class="col-sm-4">Vendedor</dt>
+                    <dd class="col-sm-8">@(Model.Vendedor?.Nombre ?? "Compra en línea")</dd>
+                    <dt class="col-sm-4">Tipo</dt>
+                    <dd class="col-sm-8">@Model.Tipo</dd>
+                    <dt class="col-sm-4">Producto</dt>
+                    <dd class="col-sm-8">@Model.Descripcion</dd>
+                    <dt class="col-sm-4">Método de pago</dt>
+                    <dd class="col-sm-8">@Model.MetodoPago</dd>
+                    <dt class="col-sm-4">Notas</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Notas) ? "—" : Model.Notas)</dd>
+                    <dt class="col-sm-4">Total</dt>
+                    <dd class="col-sm-8"><strong class="text-red-custom">@Model.TotalVenta.ToString("C2", cr)</strong></dd>
                     @if (Model.ReservaId.HasValue)
                     {
-                        <dt class="col-sm-4">Apartado descontado</dt><dd class="col-sm-8">@Model.MontoApartado.ToString("C2", cr)</dd>
-                        <dt class="col-sm-4">Saldo pendiente</dt><dd class="col-sm-8"><strong>@Model.SaldoPendiente.ToString("C2", cr)</strong></dd>
-                        <dt class="col-sm-4">Reserva</dt><dd class="col-sm-8"><a asp-controller="Reservas" asp-action="Detalles" asp-route-id="@Model.ReservaId">Reserva #@Model.ReservaId</a></dd>
+                        <dt class="col-sm-4">Apartado descontado</dt>
+                        <dd class="col-sm-8">@Model.MontoApartado.ToString("C2", cr)</dd>
+                        <dt class="col-sm-4">Saldo pendiente</dt>
+                        <dd class="col-sm-8"><strong>@Model.SaldoPendiente.ToString("C2", cr)</strong></dd>
+                        <dt class="col-sm-4">Reserva</dt>
+                        <dd class="col-sm-8"><a asp-controller="Reservas" asp-action="Detalles" asp-route-id="@Model.ReservaId">Reserva #@Model.ReservaId</a></dd>
                     }
                     @if (Model.Anulada)
                     {
-                        <dt class="col-sm-4">Anulada el</dt><dd class="col-sm-8">@Model.FechaAnulacion?.ToString("dd/MM/yyyy HH:mm")</dd>
+                        <dt class="col-sm-4">Anulada el</dt>
+                        <dd class="col-sm-8">@Model.FechaAnulacion?.ToString("dd/MM/yyyy HH:mm")</dd>
                     }
                 </dl>
 

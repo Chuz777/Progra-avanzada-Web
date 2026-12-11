@@ -159,7 +159,6 @@ namespace ConcesionarioN.Services
             return ResultadoOperacion.Ok("Usuario actualizado correctamente.");
         }
 
-      
         public async Task<bool> TieneMovimientosAsync(int id)
         {
             var usuario = await _context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
