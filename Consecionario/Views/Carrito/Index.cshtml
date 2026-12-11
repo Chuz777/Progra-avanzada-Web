@@ -1,0 +1,66 @@
+﻿@model List<ConcesionarioN.Controllers.ItemCarrito>
+@{
+    ViewData["Title"] = "Carrito de compras";
+    var total = Model.Sum(x => x.Precio * x.Cantidad);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="page-title mb-0">Carrito de compras</h2>
+    <a asp-controller="Accesorios" asp-action="Index" class="btn btn-sm btn-outline-red-custom">Seguir viendo accesorios</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="card-body text-center text-muted py-5">
+            Tu carrito está vacío.
+        </div>
+    </div>
+}
+else
+{
+    <div class="card mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Accesorio</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Nombre</td>
+                            <td>@item.Categoria</td>
+                            <td>@item.Precio.ToString("C")</td>
+                            <td>@item.Cantidad</td>
+                            <td>@((item.Precio * item.Cantidad).ToString("C"))</td>
+                            <td class="text-end">
+                                <form asp-action="Quitar" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="accesorioId" value="@item.AccesorioId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <strong class="fs-5">Total: @total.ToString("C")</strong>
+            <form asp-action="FinalizarCompra" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-red-custom">
+                    <i class="bi bi-bag-check"></i> Comprar
+                </button>
+            </form>
+        </div>
+    </div>
+}
