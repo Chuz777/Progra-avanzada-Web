@@ -24,13 +24,14 @@
                     <dt class="col-sm-4">Estado del vehículo</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.EstadoVehiculo) ? "—" : Model.EstadoVehiculo)</dd>
                     <dt class="col-sm-4">Problema</dt><dd class="col-sm-8">@Model.DescripcionProblema</dd>
                     <dt class="col-sm-4">Último cambio de estado</dt><dd class="col-sm-8">@(Model.FechaCambioEstado?.ToString("dd/MM/yyyy HH:mm") ?? "—")</dd>
+                    <dt class="col-sm-4">Nota del taller</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.NotasTaller) ? "—" : Model.NotasTaller)</dd>
                 </dl>
 
                 @if (esPersonal)
                 {
                     <hr />
                     <form asp-action="CambiarEstado" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <label class="form-label" for="nuevoEstado">Cambiar estado</label>
                             <select id="nuevoEstado" name="nuevoEstado" class="form-select">
                                 @foreach (var e in EstadosTaller.Todos)
@@ -39,7 +40,11 @@
                                 }
                             </select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-12 mt-2">
+                            <label class="form-label" for="notasTaller">Nota del taller (opcional)</label>
+                            <textarea id="notasTaller" name="notasTaller" class="form-control" rows="2" maxlength="500" placeholder="Ej. Se revisaron frenos y se cotizó repuesto">@Model.NotasTaller</textarea>
+                        </div>
+                        <div class="col-md-4 mt-3">
                             <button type="submit" class="btn btn-red-custom w-100"><i class="bi bi-arrow-repeat"></i> Actualizar estado</button>
                         </div>
                     </form>

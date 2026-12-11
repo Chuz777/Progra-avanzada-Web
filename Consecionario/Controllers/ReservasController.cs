@@ -42,7 +42,6 @@ namespace ConcesionarioN.Controllers
             var reserva = await _reservas.ObtenerAsync(id.Value);
             if (reserva == null) return NotFound();
 
-            // Un Cliente no puede ver reservas de otros
             if (User.IsInRole(RolesSistema.Cliente) && reserva.ClienteId != IdActual()) return NotFound();
 
             ViewBag.VentaId = reserva.EstadoReserva == EstadosReserva.Concretada
@@ -56,30 +55,48 @@ namespace ConcesionarioN.Controllers
 
         private async Task CargarListasCrearAsync()
         {
-            var clientes = await _reservas.ClientesActivosAsync();
-            ViewBag.Clientes = clientes.Select(c => new SelectListItem($"{c.Nombre} ({c.Email})", c.Id.ToString())).ToList();
+            // Solo Admin y Dependiente cargan el catálogo de clientes; para Cliente se inicializa vacía para evitar nulls en la vista
+            if (EsPersonal())
+            {
+                var clientes = await _reservas.ClientesActivosAsync();
+                ViewBag.Clientes = clientes.Select(c => new SelectListItem($"{c.Nombre} ({c.Email})", c.Id.ToString())).ToList();
+            }
+            else
+            {
+                ViewBag.Clientes = new List<SelectListItem>();
+            }
+
+            ViewBag.EsPersonal = EsPersonal();
             ViewBag.Vehiculos = await _reservas.VehiculosDisponiblesAsync();
         }
 
-        [Authorize(Roles = "Admin,Dependiente")]
+        // Habilitado para todo usuario autenticado (incluye rol Cliente al reservar desde el catálogo)
         [HttpGet]
         public async Task<IActionResult> Crear(int? vehiculoId)
         {
             await CargarListasCrearAsync();
             return View(new ReservaCrearDto
             {
+                // Si el usuario es Cliente, se preasigna automáticamente su propio ID
+                ClienteId = User.IsInRole(RolesSistema.Cliente) ? IdActual() : null,
                 VehiculoId = vehiculoId,
                 FechaLimite = DateTime.Today.AddDays(7)
             });
         }
 
-        [Authorize(Roles = "Admin,Dependiente")]
+        // Habilitado para todo usuario autenticado; fuerza el ClienteId del usuario actual si es Cliente
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(ReservaCrearDto dto)
         {
             // Los errores de enlace (texto en el monto, por ejemplo) se reemplazan por los del servicio
             ModelState.Clear();
+
+            // Seguridad: evita que un Cliente suplante o envíe el ID de otro usuario
+            if (User.IsInRole(RolesSistema.Cliente))
+            {
+                dto.ClienteId = IdActual();
+            }
 
             var resultado = await _reservas.CrearAsync(dto);
             if (!resultado.Exito)

@@ -17,7 +17,7 @@ namespace ConcesionarioN.Services
         // soloClienteId: si viene, solo devuelve los vehículos de ese cliente (HU-21/CA-02)
         Task<List<TallerCita>> ListarRecepcionesAsync(FiltroRecepcionesDto filtro, int? soloClienteId);
         Task<TallerCita?> ObtenerRecepcionAsync(int id);
-        Task<ResultadoOperacion> CambiarEstadoAsync(int id, string nuevoEstado);
+        Task<ResultadoOperacion> CambiarEstadoAsync(int id, string nuevoEstado, string? notasTaller = null);
         Task<ResultadoOperacion> EliminarRecepcionAsync(int id);
 
         // ---------- Citas de ingreso (HU-23, HU-24) ----------

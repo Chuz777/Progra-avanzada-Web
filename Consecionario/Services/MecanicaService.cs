@@ -114,19 +114,27 @@ namespace ConcesionarioN.Services
         public Task<TallerCita?> ObtenerRecepcionAsync(int id) =>
             _context.TallerCitas.AsNoTracking().Include(t => t.Usuario).FirstOrDefaultAsync(t => t.Id == id);
 
-        public async Task<ResultadoOperacion> CambiarEstadoAsync(int id, string nuevoEstado)
+        public async Task<ResultadoOperacion> CambiarEstadoAsync(int id, string nuevoEstado, string? notasTaller = null)
         {
             if (!EstadosTaller.Todos.Contains(nuevoEstado))
                 return ResultadoOperacion.Error("Seleccione un estado válido.", "nuevoEstado");
 
             var recepcion = await _context.TallerCitas.FirstOrDefaultAsync(t => t.Id == id);
             if (recepcion == null) return ResultadoOperacion.Error("La recepción no existe.");
-            if (recepcion.EstadoTaller == nuevoEstado)
+
+            var notaLimpia = string.IsNullOrWhiteSpace(notasTaller) ? null : notasTaller.Trim();
+            if (notaLimpia != null && notaLimpia.Length > 500)
+                return ResultadoOperacion.Error("La nota no puede superar 500 caracteres.", "notasTaller");
+
+            if (recepcion.EstadoTaller == nuevoEstado && notaLimpia == recepcion.NotasTaller)
                 return ResultadoOperacion.Error($"La recepción ya está en estado {nuevoEstado}.");
 
-            // HU-21/CA-01: el cambio de estado queda con fecha
+            // HU-21/CA-01: el cambio de estado queda con fecha y nota opcional
             recepcion.EstadoTaller = nuevoEstado;
             recepcion.FechaCambioEstado = DateTime.Now;
+            if (notaLimpia != null)
+                recepcion.NotasTaller = notaLimpia;
+
             await _context.SaveChangesAsync();
             return ResultadoOperacion.Ok($"Estado actualizado a {nuevoEstado}.");
         }

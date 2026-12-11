@@ -6,8 +6,11 @@
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6">
         <div class="card">
-            <div class="card-header card-header-black">
+            <div class="card-header card-header-black d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="bi bi-person-plus"></i> Crear usuario</h5>
+                <a asp-controller="Clientes" asp-action="Crear" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-person-plus-fill"></i> Nuevo cliente (sin contraseña)
+                </a>
             </div>
             <div class="card-body p-4">
                 <form asp-action="Create" method="post">
@@ -36,7 +39,11 @@
                     </div>
                     <div class="mb-4">
                         <label asp-for="Rol" class="form-label"></label>
-                        <select asp-for="Rol" class="form-select" asp-items="@(new SelectList(RolesSistema.Personal))"></select>
+                        <!-- Solo roles de personal del sistema (Admin y Dependiente) -->
+                        <select asp-for="Rol" class="form-select">
+                            <option value="@RolesSistema.Admin">Admin</option>
+                            <option value="@RolesSistema.Dependiente">Dependiente</option>
+                        </select>
                         <span asp-validation-for="Rol" class="text-danger small"></span>
                     </div>
                     <div class="d-flex gap-2">

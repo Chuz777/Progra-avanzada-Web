@@ -1,6 +1,7 @@
 @model RegistroDto
 @{
     ViewData["Title"] = "Registro de cliente";
+    var returnUrl = ViewData["ReturnUrl"] as string ?? Context.Request.Query["returnUrl"].ToString();
 }
 
 <div class="row justify-content-center">
@@ -10,7 +11,7 @@
                 <h5 class="mb-0"><i class="bi bi-person-plus"></i> Registro de cliente</h5>
             </div>
             <div class="card-body p-4">
-                <form asp-action="Registro" method="post">
+                <form asp-action="Registro" asp-route-returnUrl="@returnUrl" method="post">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
                     <div class="mb-3">
@@ -43,9 +44,16 @@
                     </div>
                     <button type="submit" class="btn btn-red-custom w-100">Crear cuenta</button>
                 </form>
+
+                <hr class="my-3" />
+
+                <!-- Registro / acceso rápido con Google -->
+                <a asp-action="LoginGoogle" asp-route-returnUrl="@returnUrl" class="btn btn-outline-dark w-100">
+                    <i class="bi bi-google text-red-custom"></i> Continuar con Google
+                </a>
             </div>
             <div class="card-footer text-center bg-white">
-                ¿Ya tiene cuenta? <a asp-action="Login" class="text-red-custom">Inicie sesión</a>
+                ¿Ya tiene cuenta? <a asp-action="Login" asp-route-returnUrl="@returnUrl" class="text-red-custom">Inicie sesión</a>
             </div>
         </div>
     </div>

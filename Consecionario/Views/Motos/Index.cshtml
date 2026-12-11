@@ -18,19 +18,41 @@
 
 @if (!Model.Any())
 {
-    <div class="card"><div class="card-body text-center text-muted py-5">
-        @(string.IsNullOrWhiteSpace(hayFiltro.Marca) && !hayFiltro.PrecioMax.HasValue && string.IsNullOrWhiteSpace(hayFiltro.Estado)
-            ? "Aún no hay motos registradas."
-            : "No hay motos que coincidan con los filtros.")
-    </div></div>
+    <div class="card">
+        <div class="card-body text-center text-muted py-5">
+            @(string.IsNullOrWhiteSpace(hayFiltro.Marca) && !hayFiltro.PrecioMax.HasValue && string.IsNullOrWhiteSpace(hayFiltro.Estado)
+                ? "Aún no hay motos registradas."
+                : "No hay motos que coincidan con los filtros.")
+        </div>
+    </div>
 }
 else
 {
     <div class="row g-3">
         @foreach (var m in Model)
         {
+            var disponible = string.Equals(m.Estado, "Disponible", StringComparison.OrdinalIgnoreCase);
             <div class="col-sm-6 col-lg-3">
-                <partial name="_TarjetaCatalogo" model="@((m.Id, "Motos", $"{m.Marca} {m.Modelo}", $"{m.Anio} · {m.CilindrajeCC} cc", m.Precio, m.Estado, m.ImagenUrl, "bi-bicycle"))" />
+                <div class="card h-100 shadow-sm">
+                    <partial name="_TarjetaCatalogo" model="@((m.Id, "Motos", $"{m.Marca} {m.Modelo}", $"{m.Anio} · {m.CilindrajeCC} cc", m.Precio, m.Estado, m.ImagenUrl, "bi-bicycle"))" />
+                    <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-controller="Reservas" asp-action="Crear" asp-route-vehiculoId="@m.Id"
+                               class="btn btn-sm btn-red-custom w-100 @(disponible ? "" : "disabled")">
+                                <i class="bi bi-bookmark-plus"></i> Reservar
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Registro"
+                               asp-route-returnUrl="@Url.Action("Crear", "Reservas", new { vehiculoId = m.Id })"
+                               class="btn btn-sm btn-red-custom w-100 @(disponible ? "" : "disabled")">
+                                <i class="bi bi-bookmark-plus"></i> Reservar
+                            </a>
+                        }
+                    </div>
+                </div>
             </div>
         }
     </div>

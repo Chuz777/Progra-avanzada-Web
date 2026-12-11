@@ -3,6 +3,7 @@ using ConcesionarioN.Data.Context;
 using ConcesionarioN.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,9 +20,13 @@ builder.Services.AddScoped<IMecanicaService, MecanicaService>();
 builder.Services.AddScoped<IReservaService, ReservaService>();
 builder.Services.AddHostedService<VencimientoReservasHostedService>();
 
-// HU-01: autenticación por cookie
+// HU-01: autenticación por cookie + inicio de sesión con Google
 builder.Services
-    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddAuthentication(options =>
+    {
+        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    })
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
@@ -56,7 +61,22 @@ builder.Services
                 }
             }
         };
-    });
+    })
+    .AddGoogle(options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
+        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
+        options.SignInScheme = "ExternalGoogleCookie";
+
+        // Maneja la cancelación o denegación en Google (?error=access_denied) sin lanzar 500
+        options.Events.OnRemoteFailure = context =>
+        {
+            context.HandleResponse();
+            context.Response.Redirect("/Account/Login?errorGoogle=1");
+            return Task.CompletedTask;
+        };
+    })
+    .AddCookie("ExternalGoogleCookie");
 
 // HU-01/CA-03: toda página exige sesión salvo las marcadas con [AllowAnonymous]
 builder.Services.AddAuthorization(options =>
@@ -115,7 +135,5 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
-
-
 
 app.Run();

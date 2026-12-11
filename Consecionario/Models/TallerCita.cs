@@ -32,6 +32,10 @@ namespace ConcesionarioN.Models
         // HU-21/CA-01: fecha del último cambio de estado
         public DateTime? FechaCambioEstado { get; set; }
 
+        // Nota o diagnóstico registrado al gestionar la recepción en taller
+        [StringLength(500)]
+        public string? NotasTaller { get; set; }
+
         // Copia de los datos del cliente al momento de la recepción
         [Required]
         public string ClienteNombre { get; set; } = string.Empty;
