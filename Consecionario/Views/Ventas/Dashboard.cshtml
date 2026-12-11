@@ -124,7 +124,7 @@ else if (Model.CantidadVentas == 0)
                             <td>@v.ClienteNombre</td>
                             <td>@v.Tipo</td>
                             <td>@v.Descripcion</td>
-                            <td>@(v.Vendedor?.Nombre ?? "—")</td>
+                            <td>@(v.Vendedor?.Nombre ?? "Compra en línea")</td>
                             <td class="text-end text-nowrap">@v.TotalVenta.ToString("C2", cr)</td>
                         </tr>
                     }

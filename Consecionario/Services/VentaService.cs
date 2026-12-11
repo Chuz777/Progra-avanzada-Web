@@ -143,7 +143,7 @@ namespace ConcesionarioN.Services
 
         // ---------- HU-14: vender accesorios ----------
 
-        public async Task<ResultadoVenta> RegistrarAccesoriosAsync(VentaAccesoriosDto dto, int vendedorId)
+        public async Task<ResultadoVenta> RegistrarAccesoriosAsync(VentaAccesoriosDto dto, int? vendedorId)
         {
             var errores = new List<ErrorCampo>();
 
@@ -416,7 +416,7 @@ namespace ConcesionarioN.Services
                     Csv(v.Tipo),
                     Csv(v.Descripcion),
                     Csv(v.MetodoPago),
-                    Csv(v.Vendedor?.Nombre),
+                    Csv(v.Vendedor?.Nombre ?? "Compra en línea"),
                     v.TotalVenta.ToString("0.00", CultureInfo.InvariantCulture))).Append(nl);
             }
 

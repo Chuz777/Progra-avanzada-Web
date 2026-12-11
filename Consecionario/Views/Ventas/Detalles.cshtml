@@ -16,7 +16,7 @@
                 <dl class="row mb-0">
                     <dt class="col-sm-4">Fecha</dt><dd class="col-sm-8">@Model.FechaVenta.ToString("dd/MM/yyyy HH:mm")</dd>
                     <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.ClienteNombre</dd>
-                    <dt class="col-sm-4">Vendedor</dt><dd class="col-sm-8">@(Model.Vendedor?.Nombre ?? "—")</dd>
+                    <dt class="col-sm-4">Vendedor</dt><dd class="col-sm-8">@(Model.Vendedor?.Nombre ?? "Compra en línea")</dd>
                     <dt class="col-sm-4">Tipo</dt><dd class="col-sm-8">@Model.Tipo</dd>
                     <dt class="col-sm-4">Producto</dt><dd class="col-sm-8">@Model.Descripcion</dd>
                     <dt class="col-sm-4">Método de pago</dt><dd class="col-sm-8">@Model.MetodoPago</dd>

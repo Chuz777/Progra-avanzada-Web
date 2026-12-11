@@ -6,7 +6,7 @@ namespace ConcesionarioN.Services
     public interface IVentaService
     {
         Task<ResultadoVenta> RegistrarUnidadAsync(VentaUnidadDto dto, int vendedorId);
-        Task<ResultadoVenta> RegistrarAccesoriosAsync(VentaAccesoriosDto dto, int vendedorId);
+        Task<ResultadoVenta> RegistrarAccesoriosAsync(VentaAccesoriosDto dto, int? vendedorId);
 
         // soloClienteId: si viene, solo devuelve las compras de ese cliente (HU-15/CA-02)
         Task<List<Venta>> ListarAsync(FiltroVentasDto filtro, int? soloClienteId);

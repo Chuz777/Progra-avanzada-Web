@@ -112,6 +112,16 @@ body {
   border-top: 3px solid var(--color-rojo);
 }
 
+.navbar .navbar-brand {
+    font-size: 1.45rem;
+}
+
+.navbar .nav-link,
+.navbar .dropdown-item {
+    font-size: 1.125rem;
+}
+
+
 /* Tarjetas de catálogo (inicio, vehículos y motos) */
 .catalogo-card { overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; }
 .catalogo-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.15); }
